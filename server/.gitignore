@@ -1,0 +1,53 @@
+# ── Бинарники ──
+/bin/
+/build/
+/api
+/server
+/test
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# ── Тесты и профилирование ──
+*.test
+*.out
+coverage.*
+*.coverprofile
+*.prof
+*.pprof
+
+# ── Go ──
+go.work
+go.work.sum
+/vendor/
+
+# ── Окружение и секреты ──
+.env
+.env.*
+!.env.example
+
+# ── TLS-сертификаты (mkcert и т.п.) ──
+*.pem
+*.key
+*.crt
+/certs/
+
+# ── Локальные данные (docker volumes, sqlite, логи) ──
+/tmp/
+/data/
+*.log
+*.db
+*.sqlite
+
+# ── IDE ──
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ── macOS ──
+.DS_Store
+._*
