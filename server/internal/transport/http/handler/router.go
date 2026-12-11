@@ -3,6 +3,7 @@ package transporthttp
 import (
 	"net/http"
 
+	"github.com/Reable/market/internal/apperr"
 	"github.com/Reable/market/internal/transport/http/response"
 )
 
@@ -17,6 +18,10 @@ func NewRouter(modules ...RouteRegister) http.Handler {
 	for _, m := range modules {
 		m.RegisterRoutes(mux)
 	}
+
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		response.Error(w, r, apperr.ErrNotFound)
+	})
 
 	return mux
 }

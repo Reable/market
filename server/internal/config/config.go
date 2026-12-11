@@ -2,6 +2,9 @@ package config
 
 import (
 	"errors"
+	"fmt"
+	"io/fs"
+	"net/url"
 	"time"
 
 	"github.com/caarlos0/env/v11"
@@ -15,6 +18,7 @@ var (
 
 type Config struct {
 	HTTP HTTPConfig `envPrefix:"HTTP_"`
+	DB   DBConfig   `envPrefix:"DB_"`
 }
 
 type HTTPConfig struct {
@@ -27,9 +31,18 @@ type HTTPConfig struct {
 	TLSKey          string        `env:"TLS_KEY"`
 }
 
+type DBConfig struct {
+	User     string `env:"USER"`
+	Password string `env:"PASSWORD"`
+	Name     string `env:"NAME"`
+	Host     string `env:"HOST"`
+	Port     string `env:"PORT"`
+	URL      string
+}
+
 func Load() (*Config, error) {
-	if err := godotenv.Load(); err != nil {
-		return nil, ErrEnvUnload
+	if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, fmt.Errorf("load .env: %w", err)
 	}
 
 	cfg, err := env.ParseAs[Config]()
@@ -38,4 +51,9 @@ func Load() (*Config, error) {
 	}
 
 	return &cfg, nil
+}
+
+func (c *DBConfig) DSN() string {
+	return fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
+		url.QueryEscape(c.User), url.QueryEscape(c.Password), c.Host, c.Port, c.Name)
 }

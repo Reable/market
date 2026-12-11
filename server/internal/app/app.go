@@ -2,11 +2,13 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 
 	"github.com/Reable/market/internal/config"
 	"github.com/Reable/market/internal/modules/user"
 	"github.com/Reable/market/internal/platform/httpserver"
+	"github.com/Reable/market/internal/platform/postgres"
 	transporthttp "github.com/Reable/market/internal/transport/http/handler"
 )
 
@@ -20,8 +22,13 @@ type App struct {
 func New(ctx context.Context, cfg *config.Config, log *slog.Logger) (*App, error) {
 	app := &App{cfg: cfg, log: log}
 
-	// Модули каждый собирает себя сам
-	userModule := user.New(user.Deps{})
+	db, err := postgres.LoadPostgres(ctx, cfg.DB)
+	if err != nil {
+		return nil, fmt.Errorf("failed to load postgres: %w", err)
+	}
+	app.closes = append(app.closes, func() error { db.Close(); return nil })
+
+	userModule := user.New(user.Deps{DB: db, Log: log})
 
 	router := transporthttp.NewRouter(userModule)
 	app.server = httpserver.New(cfg.HTTP, router)
