@@ -27,7 +27,7 @@ type HTTPConfig struct {
 	WriteTimeout    time.Duration `env:"WRITE_TIMEOUT"`
 	IdleTimeout     time.Duration `env:"IDLE_TIMEOUT"`
 	ShutdownTimeout time.Duration `env:"SHUTDOWN_TIMEOUT"`
-	TLSCert         string        `env:"TLS_SERT"`
+	TLSCert         string        `env:"TLS_CERT"`
 	TLSKey          string        `env:"TLS_KEY"`
 }
 
@@ -37,7 +37,6 @@ type DBConfig struct {
 	Name     string `env:"NAME"`
 	Host     string `env:"HOST"`
 	Port     string `env:"PORT"`
-	URL      string
 }
 
 func Load() (*Config, error) {
@@ -47,7 +46,7 @@ func Load() (*Config, error) {
 
 	cfg, err := env.ParseAs[Config]()
 	if err != nil {
-		return nil, ErrEnvParse
+		return nil, fmt.Errorf("%w: %v", ErrEnvParse, err)
 	}
 
 	return &cfg, nil
